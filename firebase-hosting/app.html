@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Árbol de Lubricación — Bel-Ray</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config={theme:{extend:{colors:{br:'#0066B3',brdark:'#004F8C',brlight:'#E8F4FD',ink:'#1A1A1A',success:'#16A34A',warning:'#F59E0B',danger:'#DC2626'},fontFamily:{sans:['Inter','system-ui','sans-serif']}}}}
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  body{font-family:'Inter',sans-serif;}
+  .node-pill{transition:all .14s ease;}.node-pill:hover{transform:translateX(2px);}
+  .slide-down{animation:sd .16s ease;}@keyframes sd{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+  ::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-track{background:#F1F5F9}::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:99px}::-webkit-scrollbar-thumb:hover{background:#94A3B8}
+  .badge{display:inline-flex;align-items:center;font-size:10px;font-weight:600;padding:2px 7px;border-radius:999px}
+  .pill-area  {background:#F0FDF4;border:1.5px solid #86EFAC;color:#15803D}
+  .pill-linea {background:#FFF7ED;border:1.5px solid #FED7AA;color:#C2410C}
+  .pill-equipo{background:#EFF6FF;border:1.5px solid #93C5FD;color:#1D4ED8}
+  .pill-comp  {background:#F5F3FF;border:1.5px solid #C4B5FD;color:#6D28D9}
+  .pill-punto {background:#FFFBEB;border:1.5px solid #FCD34D;color:#92400E}
+  .int-d{background:#FEF2F2;color:#DC2626}.int-s{background:#FFF7ED;color:#EA580C}
+  .int-m{background:#FFFBEB;color:#D97706}.int-t{background:#F0FDF4;color:#16A34A}
+  .int-a{background:#EFF6FF;color:#0066B3}.int-v{background:#F8FAFC;color:#64748B}
+  .modal-tab{transition:all .15s;padding-bottom:10px;font-size:13px;color:#64748B;border-bottom:2px solid transparent}
+  .modal-tab.active{color:#0066B3;border-bottom-color:#0066B3;font-weight:600}
+  .tab-content{display:none}.tab-content.active{display:block}
+  .plant-card{transition:all .2s;cursor:pointer}
+  .plant-card:hover{transform:translateY(-2px);box-shadow:0 12px 32px -6px rgba(0,102,179,.18)}
+  .plant-btn{transition:all .15s}.plant-btn.active{background:#0066B3;color:#fff}
+  .search-inp:focus{box-shadow:0 0 0 3px rgba(0,102,179,.14);border-color:#0066B3}
+  .hist-row:hover{background:#F8FAFC}
+  .view-btn{transition:all .15s}.view-btn.active{background:#0066B3;color:#fff}
+  .area-chip{transition:all .15s;cursor:pointer}
+  .area-chip:hover{border-color:#0066B3;background:#EFF6FF;color:#0066B3}
+</style>
+</head>
+<body class="bg-slate-50 h-full flex flex-col">
+
+<!-- ╔═ LOADING OVERLAY ═╗ -->
+<div id="loadingOverlay" class="fixed inset-0 z-[100] bg-white flex flex-col items-center justify-center gap-4">
+  <img src="assets/logo-belray.png" alt="Bel-Ray" class="h-12 opacity-80">
+  <div class="flex items-center gap-2 text-slate-500 text-sm">
+    <svg class="animate-spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0066B3" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+    Cargando datos…
+  </div>
+  <div id="loadingError" class="hidden max-w-xs text-center text-sm text-red-600 bg-red-50 border border-red-100 rounded-xl px-4 py-3"></div>
+</div>
+
+<!-- ╔═ HEADER ═╗ -->
+<header class="bg-white border-b border-slate-200 shadow-sm flex-shrink-0 z-20">
+  <div class="px-4 lg:px-6 py-2.5 flex items-center gap-4">
+    <img src="assets/logo-belray.png" alt="Bel-Ray" class="h-9 flex-shrink-0">
+    <div class="w-px h-8 bg-slate-200 flex-shrink-0 hidden sm:block"></div>
+    <div class="hidden sm:block">
+      <div class="text-sm font-bold text-ink leading-tight">Árbol de Lubricación</div>
+      <div class="text-xs text-slate-400 leading-tight" id="headerSub">—</div>
+    </div>
+    <div class="flex items-center gap-1 bg-slate-100 rounded-lg p-1 flex-shrink-0 ml-auto">
+      <button onclick="setView('overview')" id="vbtn-overview" class="view-btn active text-xs font-medium px-3 py-1.5 rounded-md">Vista General</button>
+      <button onclick="setView('tree')" id="vbtn-tree" class="view-btn text-xs font-medium px-3 py-1.5 rounded-md text-slate-600">Árbol</button>
+    </div>
+    <div class="relative" id="searchWrap">
+      <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input id="searchBox" type="text" placeholder="Buscar equipo, lubricante..."
+        class="search-inp pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg outline-none transition-all w-48 lg:w-56 text-slate-700 placeholder-slate-400"
+        oninput="doSearch(this.value)">
+    </div>
+    <!-- User / logout -->
+    <div class="flex items-center gap-2 flex-shrink-0">
+      <span id="userEmail" class="text-xs text-slate-400 hidden sm:block"></span>
+      <button onclick="handleLogout()" title="Cerrar sesión"
+        class="text-slate-400 hover:text-red-500 transition-colors p-1.5 rounded-lg hover:bg-red-50">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ╔═ OVERVIEW ═╗ -->
+<div id="view-overview" class="flex-1 overflow-auto p-4 lg:p-6">
+  <div class="max-w-5xl mx-auto space-y-6">
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4" id="globalKpis"></div>
+    <div>
+      <h2 class="text-sm font-bold text-ink mb-3">Plantas</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4" id="plantCards"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ╔═ TREE VIEW ═╗ -->
+<div id="view-tree" class="flex-1 min-h-0 hidden flex flex-col">
+  <div class="bg-white border-b border-slate-200 px-4 lg:px-6 flex-shrink-0 overflow-x-auto">
+    <div class="flex gap-1 py-2 min-w-max" id="plantTabs"></div>
+  </div>
+  <div class="flex-1 flex min-h-0">
+    <aside class="w-52 bg-white border-r border-slate-200 flex-shrink-0 overflow-y-auto hidden md:flex flex-col">
+      <div class="p-3 border-b border-slate-100">
+        <div class="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-2">Áreas</div>
+        <div id="sidebarAreas" class="space-y-0.5"></div>
+      </div>
+      <div class="p-3 mt-auto border-t border-slate-100">
+        <div class="text-xs text-slate-400 font-medium mb-2">Planta activa</div>
+        <div id="sidebarStats" class="space-y-1.5"></div>
+      </div>
+    </aside>
+    <main class="flex-1 overflow-auto p-4 lg:p-5">
+      <div id="treeRoot" class="space-y-1.5 max-w-4xl mx-auto"></div>
+    </main>
+  </div>
+</div>
+
+<!-- ╔═ MODAL ═╗ -->
+<div id="modal" class="fixed inset-0 z-50 flex items-center justify-center p-3 hidden">
+  <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onclick="closeModal()"></div>
+  <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden">
+    <div class="flex items-start justify-between p-5 border-b border-slate-200 flex-shrink-0">
+      <div>
+        <div class="text-xs font-semibold text-br uppercase tracking-wide mb-0.5" id="modalBreadcrumb"></div>
+        <div class="text-base font-bold text-ink" id="modalTitle"></div>
+        <div class="flex items-center gap-2 mt-1.5 flex-wrap" id="modalMeta"></div>
+      </div>
+      <button onclick="closeModal()" class="ml-3 text-slate-400 hover:text-slate-600 transition-colors flex-shrink-0 mt-0.5">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="px-5 pt-4 grid grid-cols-2 gap-3 flex-shrink-0" id="lubCards"></div>
+    <div class="flex gap-5 border-b border-slate-200 px-5 mt-3 flex-shrink-0">
+      <button class="modal-tab active" onclick="switchTab('actividades',this)">Actividades <span id="cntAct" class="ml-1 text-xs bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-full font-medium"></span></button>
+      <button class="modal-tab" onclick="switchTab('historial',this)">Historial realizadas <span id="cntHist" class="ml-1 text-xs bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-full font-medium"></span></button>
+    </div>
+    <div class="overflow-y-auto flex-1">
+      <div id="tab-actividades" class="tab-content active p-5 space-y-3"></div>
+      <div id="tab-historial" class="tab-content p-5"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Dev mode banner (only shown with ?dev=1) -->
+<div id="devBanner" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-[200] bg-amber-500 text-white text-xs font-semibold px-4 py-1.5 rounded-full shadow-lg flex items-center gap-2">
+  ⚠ Modo Demo — datos del prototipo, sin backend real
+</div>
+
+<!-- Mock data (only loaded in dev mode) -->
+<script id="mockScript"></script>
+
+<!-- Firebase SDK -->
+<script type="module">
+  const DEV = new URLSearchParams(location.search).has('dev');
+
+  // ── Dev mode: bypass Firebase, use prototype data ──────────────────────
+  if (DEV) {
+    document.getElementById('devBanner').classList.remove('hidden');
+    document.getElementById('userEmail').textContent = 'demo@belray.com';
+
+    window.handleLogout = () => { location.href = 'index.html'; };
+    window.getToken = () => Promise.resolve('dev-token');
+
+    // Dynamically load mock-data.js then boot the app
+    const s = document.createElement('script');
+    s.src = 'assets/mock-data.js';
+    s.onload = async () => {
+      await window.loadAppData('demo', 'dev-token');
+    };
+    document.head.appendChild(s);
+
+  } else {
+    // ── Production: Firebase Auth ────────────────────────────────────────
+    const { initializeApp } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+    const { getAuth, onAuthStateChanged, signOut } =
+      await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
+
+    const firebaseConfig = {
+      apiKey:            window.__FB_API_KEY__            || "REPLACE_ME",
+      authDomain:        window.__FB_AUTH_DOMAIN__        || "REPLACE_ME.firebaseapp.com",
+      projectId:         window.__FB_PROJECT_ID__         || "REPLACE_ME",
+      storageBucket:     window.__FB_STORAGE_BUCKET__     || "REPLACE_ME.appspot.com",
+      messagingSenderId: window.__FB_MESSAGING_SENDER_ID__|| "REPLACE_ME",
+      appId:             window.__FB_APP_ID__             || "REPLACE_ME"
+    };
+
+    const app  = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    window.handleLogout = async () => {
+      await signOut(auth);
+      window.location.replace('index.html');
+    };
+    window.getToken = () => auth.currentUser?.getIdToken() ?? Promise.reject('No autenticado');
+
+    onAuthStateChanged(auth, async user => {
+      if (!user) {
+        window.location.replace('index.html');
+        return;
+      }
+
+      document.getElementById('userEmail').textContent = user.email;
+
+      try {
+        const token = await user.getIdToken();
+        const claims = (await user.getIdTokenResult()).claims;
+        const clienteId = claims.cliente_id;
+
+        if (!clienteId) throw new Error('Token sin cliente_id. Contacta al administrador.');
+
+        await window.loadAppData(clienteId, token);
+      } catch (err) {
+        showLoadError(err.message);
+      }
+    });
+  } // end else (production)
+
+  function showLoadError(msg) {
+    const el = document.getElementById('loadingError');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+  }
+</script>
+
+<!-- App logic -->
+<script src="assets/app.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pandoc spec_arbol_lubricacion.docx -o spec.md)",
+      "PowerShell(cd \"C:\\\\Users\\\\Guillermo Herrera\\\\.claude\\\\projects\\\\ArbolLubricación\"; Add-Type -AssemblyName System.IO.Compression.FileSystem; $zip = [System.IO.Compression.ZipFile]::OpenRead\\(\"spec_arbol_lubricacion.docx\"\\); $entry = $zip.Entries | Where-Object { $_.FullName -eq \"word/document.xml\" }; $reader = New-Object System.IO.StreamReader\\($entry.Open\\(\\)\\); $content = $reader.ReadToEnd\\(\\); $reader.Close\\(\\); $zip.Dispose\\(\\); $text = [regex]::Replace\\($content, '<[^>]+>', ' '\\); $text = [regex]::Replace\\($text, '\\\\s+', ' '\\).Trim\\(\\); $text.Substring\\(0, [Math]::Min\\(8000, $text.Length\\)\\))",
+      "Bash(Get-Content \"C:\\\\Users\\\\Guillermo Herrera\\\\.claude\\\\projects\\\\ArbolLubricación\\\\arbol_lubricacion_belray_1.html\" -TotalCount 200)",
+      "Bash(Select-Object -First 200)"
+    ]
+  }
+}

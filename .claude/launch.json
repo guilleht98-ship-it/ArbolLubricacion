@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "demo",
+      "runtimeExecutable": "PowerShell",
+      "runtimeArgs": ["-NoProfile", "-Command", "$l=New-Object System.Net.HttpListener;$l.Prefixes.Add('http://localhost:3456/');$l.Start();Write-Host 'READY';while($l.IsListening){$ctx=$l.GetContext();$req=$ctx.Request;$res=$ctx.Response;$p=$req.Url.LocalPath.TrimStart('/');if(-not $p){$p='demo.html'};$f=Join-Path 'C:/Users/Guillermo Herrera/.claude/projects/ArbolLubricación/firebase-hosting' $p;if(Test-Path $f){$b=[IO.File]::ReadAllBytes($f);$res.ContentLength64=$b.Length;$res.ContentType=if($p-match'\\.js$'){'application/javascript'}else{'text/html;charset=utf-8'};$res.OutputStream.Write($b,0,$b.Length)}else{$res.StatusCode=404};$res.OutputStream.Close()}"],
+      "port": 3456
+    }
+  ]
+}

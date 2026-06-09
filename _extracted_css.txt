@@ -1,0 +1,26 @@
+﻿<style>
+  body{font-family:'Inter',sans-serif;}
+  .node-pill{transition:all .14s ease;}.node-pill:hover{transform:translateX(2px);}
+  .slide-down{animation:sd .16s ease;}@keyframes sd{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+  ::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-track{background:#F1F5F9}::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:99px}::-webkit-scrollbar-thumb:hover{background:#94A3B8}
+  .badge{display:inline-flex;align-items:center;font-size:10px;font-weight:600;padding:2px 7px;border-radius:999px}
+  .pill-area  {background:#F0FDF4;border:1.5px solid #86EFAC;color:#15803D}
+  .pill-linea {background:#FFF7ED;border:1.5px solid #FED7AA;color:#C2410C}
+  .pill-equipo{background:#EFF6FF;border:1.5px solid #93C5FD;color:#1D4ED8}
+  .pill-comp  {background:#F5F3FF;border:1.5px solid #C4B5FD;color:#6D28D9}
+  .pill-punto {background:#FFFBEB;border:1.5px solid #FCD34D;color:#92400E}
+  .int-d{background:#FEF2F2;color:#DC2626}.int-s{background:#FFF7ED;color:#EA580C}
+  .int-m{background:#FFFBEB;color:#D97706}.int-t{background:#F0FDF4;color:#16A34A}
+  .int-a{background:#EFF6FF;color:#0066B3}.int-v{background:#F8FAFC;color:#64748B}
+  .modal-tab{transition:all .15s;padding-bottom:10px;font-size:13px;color:#64748B;border-bottom:2px solid transparent}
+  .modal-tab.active{color:#0066B3;border-bottom-color:#0066B3;font-weight:600}
+  .tab-content{display:none}.tab-content.active{display:block}
+  .plant-card{transition:all .2s;cursor:pointer}
+  .plant-card:hover{transform:translateY(-2px);box-shadow:0 12px 32px -6px rgba(0,102,179,.18)}
+  .plant-btn{transition:all .15s}.plant-btn.active{background:#0066B3;color:#fff}
+  .search-inp:focus{box-shadow:0 0 0 3px rgba(0,102,179,.14);border-color:#0066B3}
+  .hist-row:hover{background:#F8FAFC}
+  .view-btn{transition:all .15s}.view-btn.active{background:#0066B3;color:#fff}
+  .area-chip{transition:all .15s;cursor:pointer}
+  .area-chip:hover{border-color:#0066B3;background:#EFF6FF;color:#0066B3}
+</style>
